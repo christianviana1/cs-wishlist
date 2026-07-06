@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  steamId64    String   @unique
+  personaName  String
+  avatarUrl    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  wishlistItems WishlistItem[]
+  inventoryCache InventoryCache?
+}
+
+// id/marketHashName come from the ByMykel/CSGO-API "skins.json" feed as-is
+// (see scripts/ingest-skin-catalog.ts). Names aren't unique on their own —
+// Doppler/Gamma Doppler phases share a display name but have distinct ids.
+model SkinCatalog {
+  id              String   @id
+  marketHashName  String
+  weapon          String
+  skinName        String?
+  rarity          String?
+  imageUrl        String
+  updatedAt       DateTime @updatedAt
+
+  wishlistItems WishlistItem[]
+
+  @@index([weapon])
+  @@index([marketHashName])
+}
+
+model WishlistItem {
+  id            String   @id @default(cuid())
+  userId        String
+  skinCatalogId String
+  note          String?
+  createdAt     DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skinCatalog SkinCatalog @relation(fields: [skinCatalogId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skinCatalogId])
+  @@index([userId])
+}
+
+// Short-lived cache of a user's raw Steam inventory response, to avoid
+// re-hitting Steam's rate-limited inventory endpoint on every page view.
+model InventoryCache {
+  userId    String   @id
+  payload   Json
+  fetchedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

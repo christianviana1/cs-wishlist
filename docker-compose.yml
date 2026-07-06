@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      STEAM_API_KEY: ${STEAM_API_KEY}
+      SESSION_SECRET: ${SESSION_SECRET}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+    restart: unless-stopped
+
+  # Optional local MySQL for development. Not needed if you point DATABASE_URL
+  # at an existing MySQL instance (e.g. the one already running in Coolify).
+  # Start it with: docker compose --profile local-db up
+  mysql:
+    image: mysql:8.4
+    profiles: ["local-db"]
+    environment:
+      MYSQL_DATABASE: cs_wishlist
+      MYSQL_ROOT_PASSWORD: devpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

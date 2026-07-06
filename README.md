@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CS Wishlist
 
-## Getting Started
+Inventário de CS2 (via Steam) + wishlist de skins, como PWA.
 
-First, run the development server:
+## Setup local
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Copie `.env.example` para `.env` e preencha:
+   - `DATABASE_URL`: string de conexão do seu MySQL (ex: o do Coolify).
+   - `STEAM_API_KEY`: gere em https://steamcommunity.com/dev/apikey
+   - `SESSION_SECRET`: qualquer string aleatória longa (ex: `openssl rand -base64 32`)
+   - `APP_URL`: URL pública do app (`http://localhost:3000` em dev)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Instale as dependências e gere o client do Prisma:
+   ```bash
+   npm install
+   npm run prisma:generate
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Rode a migration inicial contra o seu MySQL (cria as tabelas):
+   ```bash
+   npm run prisma:migrate -- --name init
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Importe o catálogo de skins (necessário para a busca da wishlist funcionar):
+   ```bash
+   npm run ingest:skins
+   ```
 
-## Learn More
+5. Suba o servidor de dev:
+   ```bash
+   npm run dev
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+Obs: o service worker do PWA fica desabilitado em dev (`next dev`). Para testar a instalação do PWA, use um build de produção (`npm run build && npm run start`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy no Coolify
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- App: aponte o Coolify para este repositório com o `Dockerfile` incluso (usa `output: standalone`).
+- Banco: use o MySQL que já roda no seu Coolify — só configure `DATABASE_URL` nas env vars do app.
+- Env vars necessárias no Coolify: `DATABASE_URL`, `STEAM_API_KEY`, `SESSION_SECRET`, `APP_URL` (a URL pública real, https, atrás do Traefik).
+- Depois do primeiro deploy, rode `npm run prisma:migrate` e `npm run ingest:skins` uma vez (via um shell no container ou um job) para criar as tabelas e popular o catálogo de skins.
 
-## Deploy on Vercel
+## O que falta (fora do escopo desta primeira versão)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Visual estilo FloatDB (float, paintseed, adesivos) por item do inventário.
+- Exportar imagem da skin como wallpaper.
