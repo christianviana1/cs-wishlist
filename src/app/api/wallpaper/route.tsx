@@ -1,7 +1,12 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { steamEconImageUrl } from "@/lib/steam";
 
 const ALLOWED_IMAGE_HOST_SUFFIX = ".steamstatic.com";
+// Sampled directly from the brand's reference wallpaper mockups (flat, no gradient).
+const BACKGROUND_COLOR = "#171d25";
+const LOGO_ASPECT_RATIO = 408 / 612; // public/brand/ctap-logo.png is 612x408
 
 const SIZE_PRESETS = {
   portrait: { width: 1080, height: 1920 },
@@ -38,11 +43,19 @@ function slugify(value: string): string {
   );
 }
 
+let cachedLogoDataUrl: string | null = null;
+async function getLogoDataUrl(): Promise<string> {
+  if (!cachedLogoDataUrl) {
+    const buffer = await readFile(path.join(process.cwd(), "public", "brand", "ctap-logo.png"));
+    cachedLogoDataUrl = `data:image/png;base64,${buffer.toString("base64")}`;
+  }
+  return cachedLogoDataUrl;
+}
+
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const image = params.get("image") ?? "";
   const name = params.get("name") ?? "CS Wishlist";
-  const color = params.get("color") ?? "#66c0f4";
   const size = params.get("size") ?? "portrait";
 
   if (!isAllowedImageUrl(image)) {
@@ -53,6 +66,15 @@ export async function GET(request: Request) {
   }
 
   const { width, height } = SIZE_PRESETS[size as SizePreset];
+  const logoDataUrl = await getLogoDataUrl();
+
+  const unit = Math.min(width, height);
+  const padding = Math.round(unit * 0.045);
+  const logoHeight = Math.round(unit * 0.11);
+  const logoWidth = Math.round(logoHeight / LOGO_ASPECT_RATIO);
+  const fontSize = Math.round(unit * 0.05);
+  const bottomBarHeight = logoHeight + padding;
+  const imageBoxSize = Math.min(width - padding * 2, height - bottomBarHeight - padding);
 
   return new ImageResponse(
     (
@@ -62,30 +84,30 @@ export async function GET(request: Request) {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          background: `radial-gradient(circle at 50% 42%, ${color}55, #0e141b 70%)`,
+          background: BACKGROUND_COLOR,
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={steamEconImageUrl(image, "512x512")}
-          alt=""
-          width={Math.round(width * 0.55)}
-          height={Math.round(width * 0.55)}
-          style={{ objectFit: "contain" }}
-        />
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={steamEconImageUrl(image, "512x512")}
+            alt=""
+            width={imageBoxSize}
+            height={imageBoxSize}
+            style={{ objectFit: "contain" }}
+          />
+        </div>
         <div
           style={{
-            marginTop: 32,
-            fontSize: Math.round(width * 0.032),
-            fontWeight: 700,
-            color: "#ffffff",
-            textAlign: "center",
-            padding: "0 48px",
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            padding: `0 ${padding}px ${padding}px ${padding}px`,
           }}
         >
-          {displayName(name)}
+          <div style={{ fontSize, fontWeight: 700, color: "#ffffff" }}>{displayName(name)}</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoDataUrl} alt="" width={logoWidth} height={logoHeight} />
         </div>
       </div>
     ),

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 
@@ -26,6 +27,13 @@ export default async function LoginPage({
       }}
     >
       <div>
+        <Image
+          src="/brand/ctap-logo.png"
+          alt="ctap"
+          width={612}
+          height={408}
+          className="mx-auto mb-4 h-16 w-auto"
+        />
         <h1 className="text-2xl font-semibold text-steam-text-bright">CS Wishlist</h1>
         <p className="mt-2 text-sm text-steam-text-muted">
           Veja seu inventário de CS2 e monte sua wishlist de skins.

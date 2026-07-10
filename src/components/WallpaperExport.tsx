@@ -4,15 +4,7 @@ const SIZE_OPTIONS = [
   { size: "square", label: "Quadrado (1080×1080)" },
 ] as const;
 
-export function WallpaperExport({
-  imageUrl,
-  name,
-  color,
-}: {
-  imageUrl: string;
-  name: string;
-  color: string;
-}) {
+export function WallpaperExport({ imageUrl, name }: { imageUrl: string; name: string }) {
   return (
     <div>
       <h2 className="mb-2 text-sm font-semibold text-steam-text-bright">Exportar como wallpaper</h2>
@@ -25,7 +17,6 @@ export function WallpaperExport({
           const params = new URLSearchParams({
             image: imageUrl,
             name,
-            color,
             size: option.size,
           });
           return (

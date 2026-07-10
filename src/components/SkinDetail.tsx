@@ -82,7 +82,7 @@ export function SkinDetail({
 
       {extra}
 
-      <WallpaperExport imageUrl={iconUrl} name={name} color={color} />
+      <WallpaperExport imageUrl={iconUrl} name={name} />
     </div>
   );
 }

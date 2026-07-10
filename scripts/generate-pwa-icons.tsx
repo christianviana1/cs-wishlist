@@ -1,16 +1,19 @@
 /**
- * One-off script to generate placeholder PWA app icons so the manifest has
- * real image files to point to. Replace public/icons/*.png with real
- * branding whenever it's ready — this is just enough to make the app
- * installable.
+ * Generates the PWA app icons from the real CTAP brand logo
+ * (public/brand/ctap-logo.png), composited onto a solid black square with
+ * some padding so it isn't stretched/cropped. Re-run this if the logo file
+ * changes.
  */
 import { ImageResponse } from "next/og";
-import { writeFile, mkdir } from "node:fs/promises";
+import { writeFile, mkdir, readFile } from "node:fs/promises";
 
 const SIZES = [192, 512];
 
 async function main() {
   await mkdir("public/icons", { recursive: true });
+
+  const logoBuffer = await readFile("public/brand/ctap-logo.png");
+  const logoDataUrl = `data:image/png;base64,${logoBuffer.toString("base64")}`;
 
   for (const size of SIZES) {
     const response = new ImageResponse(
@@ -22,14 +25,12 @@ async function main() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "#171a21",
-            color: "white",
-            fontFamily: "sans-serif",
-            fontWeight: 700,
-            fontSize: size * 0.34,
+            background: "#000000",
+            padding: Math.round(size * 0.12),
           }}
         >
-          CS
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoDataUrl} width={Math.round(size * 0.76)} height={Math.round(size * 0.76 * (408 / 612))} alt="" />
         </div>
       ),
       { width: size, height: size },
