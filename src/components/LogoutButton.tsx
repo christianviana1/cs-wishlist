@@ -14,7 +14,7 @@ export function LogoutButton() {
   return (
     <button
       onClick={handleLogout}
-      className="text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+      className="text-xs font-medium text-steam-text-muted hover:text-steam-text-bright"
     >
       Sair
     </button>

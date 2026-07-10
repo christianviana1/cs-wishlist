@@ -19,23 +19,26 @@ export default async function LoginPage({
   const errorMessage = error ? (ERROR_MESSAGES[error] ?? "Ocorreu um erro ao entrar.") : null;
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
+    <main
+      className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center"
+      style={{
+        background: "radial-gradient(circle at 50% 20%, var(--steam-bg) 0%, var(--steam-bg-deep) 70%)",
+      }}
+    >
       <div>
-        <h1 className="text-2xl font-semibold">CS Wishlist</h1>
-        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+        <h1 className="text-2xl font-semibold text-steam-text-bright">CS Wishlist</h1>
+        <p className="mt-2 text-sm text-steam-text-muted">
           Veja seu inventário de CS2 e monte sua wishlist de skins.
         </p>
       </div>
 
       {errorMessage && (
-        <p className="rounded-md bg-red-100 px-4 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-          {errorMessage}
-        </p>
+        <p className="rounded-md bg-red-950 px-4 py-2 text-sm text-red-300">{errorMessage}</p>
       )}
 
       <a
         href="/api/auth/steam/login"
-        className="flex items-center gap-2 rounded-md bg-[#171a21] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#2a3f5a]"
+        className="steam-btn-primary flex items-center gap-2 rounded-md px-6 py-3 text-sm font-semibold shadow-lg transition-transform hover:scale-[1.03]"
       >
         Entrar com a Steam
       </a>

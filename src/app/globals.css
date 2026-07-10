@@ -1,26 +1,46 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --steam-bg: #1b2838;
+  --steam-bg-deep: #0e141b;
+  --steam-header: #171a21;
+  --steam-card: #2a3f5a;
+  --steam-card-hover: #32496b;
+  --steam-border: #3c5470;
+  --steam-text: #c6d4df;
+  --steam-text-bright: #ffffff;
+  --steam-text-muted: #8f98a0;
+  --steam-accent: #66c0f4;
+  --steam-btn-from: #67c1f5;
+  --steam-btn-to: #1a44c2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-steam-bg: var(--steam-bg);
+  --color-steam-bg-deep: var(--steam-bg-deep);
+  --color-steam-header: var(--steam-header);
+  --color-steam-card: var(--steam-card);
+  --color-steam-card-hover: var(--steam-card-hover);
+  --color-steam-border: var(--steam-border);
+  --color-steam-text: var(--steam-text);
+  --color-steam-text-bright: var(--steam-text-bright);
+  --color-steam-text-muted: var(--steam-text-muted);
+  --color-steam-accent: var(--steam-accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--steam-bg-deep);
+  color: var(--steam-text);
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.steam-btn-primary {
+  background: linear-gradient(135deg, var(--steam-btn-from), var(--steam-btn-to));
+  color: #ffffff;
+}
+
+.steam-btn-primary:hover {
+  filter: brightness(1.1);
 }

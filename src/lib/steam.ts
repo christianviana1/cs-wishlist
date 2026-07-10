@@ -44,7 +44,17 @@ export type InventoryItem = {
   rarity: string | null;
   tradable: boolean;
   marketable: boolean;
+  stickers: string[];
 };
+
+/**
+ * Steam's economy image CDN accepts a size suffix to render a bigger version
+ * of an item's icon on demand (confirmed empirically — different suffixes
+ * return distinctly-sized images from the same hash).
+ */
+export function steamEconImageUrl(iconUrl: string, size: "128x128" | "256x256" | "512x512" | "900x900" = "512x512"): string {
+  return `${iconUrl}/${size}`;
+}
 
 type SteamAsset = {
   assetid: string;
@@ -58,6 +68,11 @@ type SteamDescriptionTag = {
   localized_tag_name: string;
 };
 
+type SteamItemDescriptionLine = {
+  type: string;
+  value: string;
+};
+
 type SteamDescription = {
   classid: string;
   instanceid: string;
@@ -68,6 +83,7 @@ type SteamDescription = {
   tradable: number;
   marketable: number;
   tags?: SteamDescriptionTag[];
+  descriptions?: SteamItemDescriptionLine[];
 };
 
 type SteamInventoryResponse = {
@@ -79,6 +95,22 @@ type SteamInventoryResponse = {
 
 function findTag(tags: SteamDescriptionTag[] | undefined, category: string): string | null {
   return tags?.find((tag) => tag.category === category)?.localized_tag_name ?? null;
+}
+
+/**
+ * Best-effort sticker names from the item's plain-text description line
+ * (e.g. "Sticker: Crown (Foil), Katowice 2019"). Steam's public inventory
+ * endpoint doesn't expose per-sticker images/positions — that requires
+ * talking to the Game Coordinator, which is out of scope for now.
+ */
+function parseStickers(lines: SteamItemDescriptionLine[] | undefined): string[] {
+  const stickerLine = lines?.find((line) => line.value?.startsWith("Sticker:"));
+  if (!stickerLine) return [];
+  return stickerLine.value
+    .replace(/^Sticker:\s*/, "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
 }
 
 /**
@@ -126,6 +158,7 @@ export async function fetchSteamInventory(steamId64: string): Promise<InventoryI
       rarity: findTag(description.tags, "Rarity"),
       tradable: description.tradable === 1,
       marketable: description.marketable === 1,
+      stickers: parseStickers(description.descriptions),
     });
   }
 

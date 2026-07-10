@@ -24,22 +24,16 @@ export default async function InventoryPage() {
 
   return (
     <div className="px-4 py-4">
-      <h1 className="mb-3 text-lg font-semibold">Meu inventário</h1>
+      <h1 className="mb-3 text-lg font-semibold text-steam-text-bright">Meu inventário</h1>
 
       {errorMessage && (
-        <p className="mb-3 rounded-md bg-red-100 px-4 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-          {errorMessage}
-        </p>
+        <p className="mb-3 rounded-md bg-red-950 px-4 py-2 text-sm text-red-300">{errorMessage}</p>
       )}
       {warning && (
-        <p className="mb-3 rounded-md bg-yellow-100 px-4 py-2 text-sm text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300">
-          {warning}
-        </p>
+        <p className="mb-3 rounded-md bg-yellow-950 px-4 py-2 text-sm text-yellow-300">{warning}</p>
       )}
       {!errorMessage && items.length === 0 && (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Nenhum item encontrado no inventário de CS2.
-        </p>
+        <p className="text-sm text-steam-text-muted">Nenhum item encontrado no inventário de CS2.</p>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -50,6 +44,7 @@ export default async function InventoryPage() {
             iconUrl={item.iconUrl}
             exterior={item.exterior}
             rarity={item.rarity}
+            href={`/inventory/${item.assetId}`}
           />
         ))}
       </div>

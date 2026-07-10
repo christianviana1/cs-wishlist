@@ -14,7 +14,7 @@ export default async function WishlistPage() {
 
   return (
     <div className="px-4 py-4">
-      <h1 className="mb-3 text-lg font-semibold">Minha wishlist</h1>
+      <h1 className="mb-3 text-lg font-semibold text-steam-text-bright">Minha wishlist</h1>
       <WishlistManager initialItems={items} />
     </div>
   );

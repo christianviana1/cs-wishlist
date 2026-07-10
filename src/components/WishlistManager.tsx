@@ -68,10 +68,10 @@ export function WishlistManager({ initialItems }: { initialItems: WishlistItemWi
           value={query}
           onChange={(event) => handleSearch(event.target.value)}
           placeholder="Buscar skin para adicionar (ex: AK-47 | Redline)"
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+          className="w-full rounded-md border border-steam-border bg-steam-card px-3 py-2 text-sm text-steam-text-bright placeholder:text-steam-text-muted focus:border-steam-accent focus:outline-none"
         />
 
-        {isSearching && <p className="mt-2 text-xs text-zinc-500">Buscando...</p>}
+        {isSearching && <p className="mt-2 text-xs text-steam-text-muted">Buscando...</p>}
 
         {results.length > 0 && (
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
@@ -81,11 +81,12 @@ export function WishlistManager({ initialItems }: { initialItems: WishlistItemWi
                 name={skin.marketHashName}
                 iconUrl={skin.imageUrl}
                 rarity={skin.rarity}
+                href={`/wishlist/${skin.id}`}
                 action={
                   <button
                     onClick={() => handleAdd(skin)}
                     disabled={wishlistedSkinIds.has(skin.id)}
-                    className="w-full rounded-md bg-zinc-900 px-2 py-1 text-xs font-medium text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900"
+                    className="steam-btn-primary w-full rounded-md px-2 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {wishlistedSkinIds.has(skin.id) ? "Na wishlist" : "Adicionar"}
                   </button>
@@ -96,15 +97,11 @@ export function WishlistManager({ initialItems }: { initialItems: WishlistItemWi
         )}
       </div>
 
-      {error && (
-        <p className="rounded-md bg-red-100 px-4 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-          {error}
-        </p>
-      )}
+      {error && <p className="rounded-md bg-red-950 px-4 py-2 text-sm text-red-300">{error}</p>}
 
       <div>
         {items.length === 0 ? (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm text-steam-text-muted">
             Sua wishlist está vazia. Busque uma skin acima para adicionar.
           </p>
         ) : (
@@ -115,10 +112,11 @@ export function WishlistManager({ initialItems }: { initialItems: WishlistItemWi
                 name={item.skinCatalog.marketHashName}
                 iconUrl={item.skinCatalog.imageUrl}
                 rarity={item.skinCatalog.rarity}
+                href={`/wishlist/${item.skinCatalog.id}`}
                 action={
                   <button
                     onClick={() => handleRemove(item.id)}
-                    className="w-full rounded-md border border-zinc-300 px-2 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
+                    className="w-full rounded-md border border-steam-border px-2 py-1 text-xs font-medium text-steam-text hover:border-steam-accent hover:text-steam-accent"
                   >
                     Remover
                   </button>
