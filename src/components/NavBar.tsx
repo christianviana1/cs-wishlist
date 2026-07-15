@@ -11,7 +11,7 @@ export function NavBar({ personaName, avatarUrl }: { personaName: string; avatar
           <span className="text-sm font-semibold tracking-wide text-steam-text-bright">CS Wishlist</span>
         </div>
         <div className="flex items-center gap-3">
-          <Image src={avatarUrl} alt={personaName} width={28} height={28} className="rounded" />
+          <Image src={avatarUrl} alt={personaName} width={28} height={28} className="rounded" unoptimized />
           <span className="text-sm text-steam-text">{personaName}</span>
           <LogoutButton />
         </div>
